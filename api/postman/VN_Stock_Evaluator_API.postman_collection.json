@@ -183,6 +183,33 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "Stock Signal",
+			"item": [
+				{
+					"name": "Score stock signal",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"text\": \"VCB announces strong quarterly earnings with improving NPL ratio and robust credit growth.\",\n  \"event_score\": 0.2,\n  \"macro_score\": 0.1,\n  \"tickers\": [\"VCB\", \"TCB\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/stock-signal/score",
+							"host": ["{{base_url}}"],
+							"path": ["stock-signal", "score"]
+						},
+						"description": "Compute composite stock signal for a piece of news/social text.\n\n- **text**: Required free-form news or social text.\n- **event_score**: Optional numeric score in [-1, 1] for event risk.\n- **macro_score**: Optional numeric score in [-1, 1] for macro backdrop.\n- **tickers**: Optional list of ticker symbols; response mirrors the composite score per ticker."
+					}
+				}
+			]
 		}
 	]
 }
