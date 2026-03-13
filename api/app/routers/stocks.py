@@ -12,6 +12,7 @@ from vn_stock_evaluator.data.fetcher import (
     get_news,
     get_ohlcv,
 )
+from vn_stock_evaluator.data.margin_ban import get_margin_banned_tickers
 
 from api.app.workflow import run_workflow
 
@@ -33,6 +34,15 @@ def foreign_flow() -> Dict[str, Any]:
     Return aggregate foreign net buy/sell value and sentiment.
     """
     return get_foreign_flow()
+
+
+@router.get("/margin-ban", summary="Get margin ban list")
+def margin_ban() -> Dict[str, List[str]]:
+    """
+    Return the list of tickers that are margin-restricted on HOSE (scraped or from cache/config fallback).
+    """
+    banned = get_margin_banned_tickers()
+    return {"tickers": sorted(banned)}
 
 
 @router.get("/ohlcv/{ticker}", summary="Get OHLCV history for a ticker")
