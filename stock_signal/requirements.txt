@@ -1,0 +1,12 @@
+requests>=2.31.0
+pandas>=2.0.0
+numpy>=1.26.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+python-dotenv>=1.0.0
+PyYAML>=6.0.1
+schedule>=1.2.0
+
+# Optional (not required to run the scaffold)
+# underthesea>=6.8.0
+# transformers>=4.40.0

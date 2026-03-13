@@ -1,0 +1,32 @@
+weights:
+  sentiment: 0.30
+  flow: 0.25
+  event: 0.25
+  macro: 0.20
+
+thresholds:
+  strong_buy: 0.60
+  watch_buy: 0.30
+  neutral_low: -0.30
+
+sources:
+  timezone: "Asia/Ho_Chi_Minh"
+
+scoring:
+  sentiment:
+    positive_keywords:
+      - "tăng"
+      - "bứt phá"
+      - "lợi nhuận tăng"
+      - "mua"
+      - "khuyến nghị mua"
+      - "outperform"
+      - "upside"
+    negative_keywords:
+      - "giảm"
+      - "sụt"
+      - "bán"
+      - "khuyến nghị bán"
+      - "downgrade"
+      - "rủi ro"
+
