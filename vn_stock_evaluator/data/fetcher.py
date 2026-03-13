@@ -303,14 +303,24 @@ def get_foreign_flow() -> Dict[str, Any]:
         logger.warning("vnstock Trading class not available; returning neutral foreign flow.")
         return _fallback
 
-    logger.info("Fetching foreign flow for VN30 from source %s.", VNSTOCK_SOURCE)
+    logger.info("Fetching foreign flow basket from source %s.", VNSTOCK_SOURCE)
     try:
-        trading = Trading(symbol="VN30", source=VNSTOCK_SOURCE)
-        # Newer vnstock Trading API requires an explicit symbols_list.
-        # Use the configured symbol as a minimal, robust default list.
-        df = trading.price_board(symbols_list=[trading.symbol])
+        # Prefer a basket of liquid tickers to approximate HOSE foreign flow.
+        # This avoids relying on index-level rows, which often report zero
+        # foreign values for providers like VCI.
+        from vn_stock_evaluator.config import DEFAULT_WATCHLIST
+
+        trading = Trading(symbol="VNINDEX", source=VNSTOCK_SOURCE)
+        df = trading.price_board(symbols_list=DEFAULT_WATCHLIST)
         if df is None or df.empty:
-            raise ValueError("Empty foreign flow DataFrame")
+            # Fallback: keep previous behaviour using the VN30 index row.
+            logger.info(
+                "Basket foreign flow DataFrame empty; falling back to VN30 index row."
+            )
+            trading = Trading(symbol="VN30", source=VNSTOCK_SOURCE)
+            df = trading.price_board(symbols_list=[trading.symbol])
+            if df is None or df.empty:
+                raise ValueError("Empty foreign flow DataFrame")
 
         # Column names may vary across vnstock versions and providers.
         # Normalise column labels (including MultiIndex) to strings before searching.
@@ -338,7 +348,7 @@ def get_foreign_flow() -> Dict[str, Any]:
             None,
         )
         if not buy_col or not sell_col:
-            logger.warning("Foreign flow columns not found; returning neutral values.")
+            logger.warning("Foreign flow columns not found; returning fallback values.")
             return _fallback
 
         net_value = float((df[buy_col] - df[sell_col]).sum())

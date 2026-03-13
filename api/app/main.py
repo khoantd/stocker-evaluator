@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from .routers import stocks
+from .routers import stock_signal, stocks
 
 
 def create_app() -> FastAPI:
@@ -13,6 +13,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(stocks.router, prefix="/api")
+    app.include_router(stock_signal.router, prefix="/api")
 
     @app.get("/health", tags=["system"])
     def health_check() -> dict[str, str]:

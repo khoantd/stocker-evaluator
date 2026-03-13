@@ -31,13 +31,41 @@ def run_once(
     - Flow from vn_stock_evaluator (if available) else neutral
     - Event/macro are caller-provided placeholders for now
     """
+    logger.info(
+        "run_once: start",
+        extra={
+            "text_len": len(text or ""),
+            "text_preview": (text or "")[:80],
+            "event_score": event_score,
+            "macro_score": macro_score,
+        },
+    )
+
     sent = score_text(text)
+    logger.debug(
+        "run_once: sentiment scored",
+        extra={"score": sent.score, "label": sent.label, "method": sent.method},
+    )
+
     flow = fetch_and_analyze_foreign_flow()
+    logger.debug(
+        "run_once: flow analyzed",
+        extra={"score": flow.score, "label": flow.label, "method": flow.method},
+    )
     comp = compute_composite_score(
         sentiment_score=sent.score,
         flow_score=flow.score,
         event_score=event_score,
         macro_score=macro_score,
+    )
+    logger.info(
+        "run_once: completed",
+        extra={
+            "final_score": comp.final_score,
+            "signal": comp.signal,
+            "sentiment_score": sent.score,
+            "flow_score": flow.score,
+        },
     )
     return RunResult(
         composite=comp,
