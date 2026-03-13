@@ -1,0 +1,188 @@
+{
+	"info": {
+		"_postman_id": "vn-stock-evaluator-api",
+		"name": "VN Stock Evaluator API",
+		"description": "Collection covering all endpoints for the VN Stock Evaluator FastAPI backend.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000"
+		},
+		{
+			"key": "ticker",
+			"value": "VCB"
+		}
+	],
+	"item": [
+		{
+			"name": "System",
+			"item": [
+				{
+					"name": "Health check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Return service status."
+					}
+				}
+			]
+		},
+		{
+			"name": "Market",
+			"item": [
+				{
+					"name": "Index overview",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/index",
+							"host": ["{{base_url}}"],
+							"path": ["api", "index"]
+						},
+						"description": "VN-Index daily close, 20-day MA, and trend."
+					}
+				},
+				{
+					"name": "Foreign flow",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/foreign-flow",
+							"host": ["{{base_url}}"],
+							"path": ["api", "foreign-flow"]
+						},
+						"description": "Aggregate foreign net buy/sell value and sentiment."
+					}
+				}
+			]
+		},
+		{
+			"name": "Ticker",
+			"item": [
+				{
+					"name": "OHLCV",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/ohlcv/{{ticker}}?days=365",
+							"host": ["{{base_url}}"],
+							"path": ["api", "ohlcv", "{{ticker}}"],
+							"query": [
+								{
+									"key": "days",
+									"value": "365",
+									"description": "Number of days of history (1–3650)."
+								}
+							]
+						},
+						"description": "Daily OHLCV history for a ticker."
+					}
+				},
+				{
+					"name": "Fundamentals",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/fundamentals/{{ticker}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "fundamentals", "{{ticker}}"]
+						},
+						"description": "P/E ratio, sector, EPS growth for a ticker."
+					}
+				},
+				{
+					"name": "News",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/news/{{ticker}}?days=7",
+							"host": ["{{base_url}}"],
+							"path": ["api", "news", "{{ticker}}"],
+							"query": [
+								{
+									"key": "days",
+									"value": "7",
+									"description": "Recent days of news (1–90)."
+								}
+							]
+						},
+						"description": "Recent news and broker notes for a ticker."
+					}
+				},
+				{
+					"name": "Earnings calendar",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/earnings/{{ticker}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "earnings", "{{ticker}}"]
+						},
+						"description": "Whether earnings release is due soon for the ticker."
+					}
+				}
+			]
+		},
+		{
+			"name": "Workflow",
+			"item": [
+				{
+					"name": "Workflow (no ticker)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/workflow",
+							"host": ["{{base_url}}"],
+							"path": ["api", "workflow"]
+						},
+						"description": "Run full workflow: market gate + margin banned. No ticker data."
+					}
+				},
+				{
+					"name": "Workflow (with ticker)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/workflow?ticker={{ticker}}&ohlcv_days=90&news_days=7",
+							"host": ["{{base_url}}"],
+							"path": ["api", "workflow"],
+							"query": [
+								{
+									"key": "ticker",
+									"value": "{{ticker}}",
+									"description": "Ticker symbol; enables step 3 (OHLCV, fundamentals, news, earnings)."
+								},
+								{
+									"key": "ohlcv_days",
+									"value": "90",
+									"description": "Days of OHLCV when ticker is set (1–3650)."
+								},
+								{
+									"key": "news_days",
+									"value": "7",
+									"description": "Days of news when ticker is set (1–90)."
+								}
+							]
+						},
+						"description": "Run full workflow including ticker data for step 3."
+					}
+				}
+			]
+		}
+	]
+}
